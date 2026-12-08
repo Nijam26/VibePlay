@@ -1,0 +1,19 @@
+# pnpm settings for pnpm 10+/11+. Recent pnpm versions no longer read the "pnpm"
+# field in package.json, so settings live in this file instead.
+#
+# nodeLinker: hoisted
+#   This project sits in a OneDrive-synced folder where pnpm's default
+#   symlink/junction layout is not traversable by Node's ESM resolver
+#   ("Cannot find package 'rollup' imported from .../vite/dist/..."). Hoisted
+#   linking produces a flat, npm-style node_modules of real directories, which
+#   resolves reliably everywhere.
+nodeLinker: hoisted
+
+# Do not re-run a full node_modules verification before every `pnpm run`.
+# A plain `pnpm install` still verifies everything.
+verifyDepsBeforeRun: false
+
+# esbuild's install script is trusted. It is a build-time dependency of Vite and
+# its binary is required to bundle the app.
+onlyBuiltDependencies:
+  - esbuild

@@ -1,0 +1,234 @@
+/* ==========================================================================
+   tokens.css — the single source of truth for the visual language.
+
+   Dark charcoal surfaces, one flat purple accent for primary actions, and
+   separation carried by subtle borders rather than heavy shadows.
+   No gradients in the chrome, no glows, no ambient colour wash.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---------- Surfaces: dark charcoal, neutral (not blue-black) ---------- */
+  --bg-base: #17171a;
+  --bg-deep: #121214;
+  --surface-1: #1d1d21;
+  --surface-2: #24242a;
+  --surface-3: #2c2c33;
+  --surface-hover: #32323b;
+  --surface-glass: #17171a;
+
+  /* ---------- Borders: these do the separating work ---------- */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  /* ---------- Text ---------- */
+  --text-primary: #e9e9ec;
+  --text-secondary: #a4a4ac;
+  --text-tertiary: #74747e;
+  --text-disabled: #55555f;
+
+  /* ---------- Accent: one flat purple, never a gradient ---------- */
+  --accent: #7c5cff;
+  --accent-hover: #8d71ff;
+  --accent-active: #6b4cf0;
+  --accent-contrast: #ffffff;
+  --accent-tint: rgba(124, 92, 255, 0.14);
+  --accent-tint-strong: rgba(124, 92, 255, 0.28);
+  --accent-ring: rgba(124, 92, 255, 0.55);
+
+  /* Names kept so existing rules stay valid; both are flat fills. */
+  --brand-gradient: var(--accent);
+  --brand-gradient-soft: rgba(255, 255, 255, 0.05);
+
+  /* ---------- Semantic ---------- */
+  --danger: #e5484d;
+  --danger-hover: #f0555a;
+  --danger-tint: rgba(229, 72, 77, 0.14);
+  --danger-ring: rgba(229, 72, 77, 0.45);
+  --success: #46a758;
+  --success-tint: rgba(70, 167, 88, 0.14);
+  --warning: #d9a441;
+
+  /* ---------- Radius: consistent 12-16px on real surfaces.
+     Badges, checkboxes and 30px icon buttons step down to 6-10px, because 12px
+     on a 22px-tall chip reads as a pill. ---------- */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-xl: 16px;
+  --r-full: 999px;
+
+  /* ---------- Elevation: kept deliberately shallow; borders do the work ---------- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 20px 48px -24px rgba(0, 0, 0, 0.6);
+
+  /* ---------- Motion: 150-200ms, straight easing, no overshoot ---------- */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: var(--ease-out);
+  --t-fast: 150ms;
+  --t-med: 180ms;
+  --t-slow: 200ms;
+
+  /* ---------- Typography: Geist Sans / Geist Mono, self-hosted ----------
+     Neutral grotesques with a UI voice — no serif, no editorial tone, no
+     decorative letterforms. Fallbacks are plain system sans/mono. ---------- */
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', 'SF Mono',
+    Menlo, Consolas, monospace;
+
+  /* ---------- Type scale (clear hierarchy, tight ratios) ---------- */
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-base: 13.5px;
+  --text-md: 15px;
+  --text-lg: 17.5px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  /* ---------- Layers ---------- */
+  --z-sticky: 50;
+  --z-dropdown: 60;
+  --z-mini: 90;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  /* ---------- Layout ----------
+     Full-bleed: no centred maximum, so the app uses the whole window. The
+     gutter is the only side padding, kept small on purpose. */
+  --shell-max: 100%;
+  --sidebar-w: 400px;
+  --header-h: 62px;
+  --gutter: 16px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 10px;
+    --header-h: 56px;
+  }
+}
+
+:root {
+  /** Width of the collapsed playlist drawer rail. */
+  --rail-w: 56px;
+}
+
+/* ==========================================================================
+   User-selectable appearance (spec §7). SettingsProvider sets data-theme,
+   data-accent and data-density on <html>, so these are pure CSS overrides.
+   ========================================================================== */
+
+/* AMOLED: true black, for OLED panels and very low light. */
+:root[data-theme='amoled'] {
+  --bg-base: #000000;
+  --bg-deep: #000000;
+  --surface-1: #08080a;
+  --surface-2: #0f0f12;
+  --surface-3: #151519;
+  --surface-hover: #1c1c21;
+  --surface-glass: #000000;
+}
+
+/* Midnight: a cool blue-black, for a quieter late-night look. */
+:root[data-theme='midnight'] {
+  --bg-base: #0d1117;
+  --bg-deep: #090c10;
+  --surface-1: #131a23;
+  --surface-2: #182130;
+  --surface-3: #1f2a3b;
+  --surface-hover: #263346;
+  --surface-glass: #0d1117;
+}
+
+/* Slate: neutral, slightly lifted greys. Reads softer than charcoal. */
+:root[data-theme='slate'] {
+  --bg-base: #1b1d21;
+  --bg-deep: #16181b;
+  --surface-1: #232529;
+  --surface-2: #2a2d32;
+  --surface-3: #33373d;
+  --surface-hover: #3c414a;
+  --surface-glass: #1b1d21;
+}
+
+/* Light: a modern paper theme.
+   The base tokens assume a dark surface, so this block has to redefine the text
+   and border ramps as well — otherwise it would be dark text logic flipped the
+   wrong way. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-base: #f4f5f7;
+  --bg-deep: #e9ebee;
+  --surface-1: #ffffff;
+  --surface-2: #f7f8fa;
+  --surface-3: #eceef2;
+  --surface-hover: #e3e6eb;
+  --surface-glass: rgba(244, 245, 247, 0.9);
+  --text-primary: #16181d;
+  --text-secondary: #454a54;
+  --text-tertiary: #676d79;
+  --text-disabled: #949aa5;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.2);
+  --brand-gradient-soft: rgba(0, 0, 0, 0.05);
+}
+
+/* Dark text on the lighter accents, so contrast stays readable. */
+:root[data-accent='blue'] {
+  --accent: #4f8cff;
+  --accent-hover: #6b9dff;
+  --accent-active: #3a75e6;
+  --accent-contrast: #ffffff;
+  --accent-tint: rgba(79, 140, 255, 0.14);
+  --accent-tint-strong: rgba(79, 140, 255, 0.28);
+  --accent-ring: rgba(79, 140, 255, 0.55);
+  --brand-gradient: var(--accent);
+}
+
+:root[data-accent='green'] {
+  --accent: #3fae6f;
+  --accent-hover: #4fc47f;
+  --accent-active: #34955d;
+  --accent-contrast: #05130b;
+  --accent-tint: rgba(63, 174, 111, 0.14);
+  --accent-tint-strong: rgba(63, 174, 111, 0.28);
+  --accent-ring: rgba(63, 174, 111, 0.55);
+  --brand-gradient: var(--accent);
+}
+
+:root[data-accent='amber'] {
+  --accent: #d9a441;
+  --accent-hover: #e5b355;
+  --accent-active: #c4923a;
+  --accent-contrast: #1a1206;
+  --accent-tint: rgba(217, 164, 65, 0.14);
+  --accent-tint-strong: rgba(217, 164, 65, 0.28);
+  --accent-ring: rgba(217, 164, 65, 0.55);
+  --brand-gradient: var(--accent);
+}
+
+/* Compact queue density: tighter rows, smaller thumbnails, no sub-line. */
+:root[data-density='compact'] .v-item__select {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  gap: 9px;
+}
+
+:root[data-density='compact'] .v-item__thumb {
+  width: 68px;
+}
+
+:root[data-density='compact'] .v-item__sub {
+  display: none;
+}

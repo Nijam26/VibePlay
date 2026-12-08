@@ -1,0 +1,19 @@
+{
+  "name": "VibePlay",
+  "short_name": "VibePlay",
+  "description": "Playlists of YouTube videos and local files, stored in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17171a",
+  "theme_color": "#17171a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
