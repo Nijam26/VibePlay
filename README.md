@@ -14,6 +14,7 @@ A local-first web app for organizing and playing YouTube videos, direct video li
 - Use favorites, shuffle, repeat, autoplay-next, temporary up-next queue, and playback speed.
 - Add notes and timestamp bookmarks to videos.
 - Search playlists, video titles, descriptions, and channel names.
+- Search YouTube from inside the add-videos dialog to find and select videos (needs your own API key).
 - View recently played items and playback statistics.
 - Customize themes, accent colours, and queue density.
 - Export and import your library as a JSON backup.
@@ -105,6 +106,24 @@ git push -u origin main
 - Files added by drag-and-drop, or used in browsers without the File System Access API, may need to be selected again after a reload.
 - The app stores references to local files; it does **not** copy the video files into browser storage.
 
+## Searching YouTube inside the app
+
+The add-videos dialog has a **Search YouTube** field. It uses the official **YouTube Data API v3**,
+because a browser cannot read YouTube's own search results page.
+
+To enable it:
+
+1. Open <https://console.cloud.google.com/> and create or select a project.
+2. Enable **YouTube Data API v3** under **APIs & Services → Library**.
+3. Under **APIs & Services → Credentials**, create an **API key**.
+4. Open **Settings → YouTube search** in the app, paste the key, and press **Save**.
+
+The key is stored only in this browser's `localStorage`; it is not part of the app's code.
+
+Limits: each search costs 100 quota units of the default 10,000 per day (about 100 searches). Results
+already in the playlist are disabled, and several results can be selected and added at once. Without
+a key the field still appears and links out to YouTube search instead.
+
 ## Data and backups
 
 All app data is stored locally in the browser:
@@ -149,6 +168,7 @@ Shortcuts are paused while typing in an input field.
 - YouTube playback speed is limited to 2×; local files can support up to 4×.
 - Local files may need reconnecting if browser permission is removed, the file is moved, or its name/size changes.
 - Offline use is not supported because the project does not include a service worker.
+- In-app YouTube search needs a Data API key and works within a daily quota; the key is only as private as the browser profile that stores it.
 
 ## Project structure
 

@@ -118,6 +118,11 @@ export interface Preferences {
   customAccent: string | null
   /** Custom background colour, overriding the theme's base. Null uses the theme. */
   customBase: string | null
+  /**
+   * YouTube Data API key for in-app search. Supplied by the user and kept in
+   * localStorage rather than the bundle, so it is never shipped to anyone else.
+   */
+  youtubeApiKey: string | null
   /** Dashboard sections the user has collapsed. Everything else is expanded. */
   collapsedSections: SectionId[]
 }
@@ -134,6 +139,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   density: 'comfortable',
   customAccent: null,
   customBase: null,
+  youtubeApiKey: null,
   collapsedSections: [],
 }
 
@@ -177,6 +183,8 @@ export function sanitizePreferences(raw: unknown): Preferences {
     // A malformed colour falls back to the preset rather than blanking the UI.
     customAccent: sanitizeColor(record.customAccent),
     customBase: sanitizeColor(record.customBase),
+    // API keys are long base64-ish tokens; trim and cap rather than validate.
+    youtubeApiKey: asString(record.youtubeApiKey).trim().slice(0, 200) || null,
     collapsedSections: Array.isArray(record.collapsedSections)
       ? Array.from(new Set(record.collapsedSections.filter(isSectionId)))
       : [],
