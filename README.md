@@ -57,15 +57,16 @@ No page heading: the dashboard opens straight onto a summary row, then one colla
 - Embedded YouTube player on the privacy-friendly `youtube-nocookie.com` host
 - One shared player and one transport for both YouTube videos and local files
 - Playlist sidebar on the left, player on the right — collapse the queue into a narrow drawer rail
-  from the transport bar, and the choice is remembered. Collapsed, the rail keeps Expand, Back and
-  Add-videos controls on screen, so the state is always reversible from where you are
+  from the chevron in the sidebar header, and the choice is remembered. Collapsed, the rail keeps its
+  Expand and Back controls on screen, so the state is always reversible. The player's transport bar
+  deliberately has no sidebar toggle: the queue is the sidebar's business
 - **The topbar is hidden inside a playlist and on collection pages**, so the player gets the full
   window height and a collection gets the whole screen. The sidebar header carries the playlist name
   with its `⋯` menu beside it, collections carry their own heading and Back button, and
   <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> still opens search and commands from either
-- **Add videos lives in the sidebar's `⋯` menu**, above **Rename / edit** and **Delete playlist**.
-  The player's info row keeps just **Notes**, and an empty playlist still shows a one-click
-  *Add videos* button in the player so it is never a dead end
+- **Add videos lives in the sidebar's `⋯` menu and as a row at the end of the queue** — the row is
+  the same size as a video row, dashed, and sits where the videos are. The menu also holds
+  **Rename / edit** and **Delete playlist**
 - Previous / next, plus autoplay-next when a video finishes
 - Saved playback position per video, shown as a thin bar on each sidebar thumbnail;
   resume where you left off, and finished videos start over
@@ -195,7 +196,10 @@ every push to `main`, and `vite.config.ts` uses `base: './'` so the same build w
 
 **1. Create the repository** on GitHub (empty — no README, no .gitignore).
 
-**2. Push this folder from PowerShell:**
+**2. Point it at your repository.** Replace `YOUR-USERNAME` and `YOUR-REPO` with your own — type
+them **without** angle brackets around them. Wrapping the names in angle brackets sends literal
+`<` and `>` characters to GitHub, which rejects the URL with **error 400**, so the placeholders below
+deliberately have none.
 
 ```powershell
 cd "C:\Users\quadr\OneDrive\Desktop\Herness\Play list"
@@ -203,7 +207,14 @@ git init
 git add .
 git commit -m "VibePlay"
 git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+Pushed to the wrong URL? Fix it without starting over:
+
+```powershell
+git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
 git push -u origin main
 ```
 
@@ -221,7 +232,7 @@ git config --global user.email "you@example.com"
 site is at:
 
 ```
-https://<your-username>.github.io/<your-repo>/
+https://YOUR-USERNAME.github.io/YOUR-REPO/
 ```
 
 Every later `git push` re-deploys automatically.

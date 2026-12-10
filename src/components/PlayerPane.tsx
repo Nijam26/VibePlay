@@ -20,8 +20,6 @@ import {
   IconClose,
   IconBookmark,
   IconCheck,
-  IconChevronLeft,
-  IconChevronRight,
   IconCollapse,
   IconExpand,
   IconExternal,
@@ -50,10 +48,7 @@ interface PlayerPaneProps {
    * arrow keys belong to it.
    */
   collapsed?: boolean
-  /** Playlist queue hidden, so this pane has the full width. */
-  sidebarCollapsed: boolean
-  onToggleSidebar: () => void
-  /** Theater mode: full-width stage, no queue, no hint line. */
+    /** Theater mode: full-width stage, no queue, no hint line. */
   theater: boolean
   onToggleTheater: () => void
 }
@@ -82,8 +77,6 @@ function formatRate(value: number): string {
 export function PlayerPane({
   onRequestAddVideos,
   collapsed = false,
-  sidebarCollapsed,
-  onToggleSidebar,
   theater,
   onToggleTheater,
 }: PlayerPaneProps) {
@@ -710,18 +703,6 @@ export function PlayerPane({
               <IconBookmark size={17} />
             </button>
 
-            {theater ? null : (
-              <button
-                type="button"
-                className={`btn btn--icon${sidebarCollapsed ? '' : ' is-active'}`}
-                onClick={onToggleSidebar}
-                aria-pressed={!sidebarCollapsed}
-                aria-label={sidebarCollapsed ? 'Expand the playlist drawer' : 'Minimise the playlist drawer'}
-                title={sidebarCollapsed ? 'Expand playlist' : 'Minimise playlist'}
-              >
-                {sidebarCollapsed ? <IconChevronRight size={17} /> : <IconChevronLeft size={17} />}
-              </button>
-            )}
             <button
               type="button"
               className="btn btn--icon"
