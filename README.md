@@ -116,7 +116,7 @@ Repeat and shuffle are remembered across reloads.
 This is the whole procedure, with this project's path:
 
 ```powershell
-cd "C:\Users\quadr\OneDrive\Desktop\Herness\Play list"
+cd "Your Drive location"
 npm install        # only needed if node_modules is missing
 npm run build
 npm run preview
