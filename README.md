@@ -1,189 +1,262 @@
 # VibePlay
 
-A local-first web app for organizing and playing YouTube videos, direct video links, and videos from your computer.
+A simple web app for collecting videos into playlists and watching them in one place.
 
-**No account or backend required.** Playlists, settings, notes, and watch history are stored in your browser.
+It plays **YouTube videos, whole YouTube playlists, direct video-file links from any website, and video
+files from your own computer** — all in the same player.
 
-## Main features
+**Nothing to sign up for.** No account, no server. Your playlists, settings and watch history
+are stored inside your own browser.
 
-- Create, edit, delete, pin, and reorder playlists.
-- Add multiple YouTube links at once, or add a direct video-file URL (`.mp4`, `.webm`, `.mov`, etc.).
-- Add local video files by selecting or dragging them into a playlist.
-- Play YouTube and local videos in one player.
-- Save playback position and resume later.
-- Use favorites, shuffle, repeat, autoplay-next, temporary up-next queue, and playback speed.
-- Add notes and timestamp bookmarks to videos.
-- Search playlists, video titles, descriptions, and channel names.
-- Search YouTube from inside the add-videos dialog to find and select videos (needs your own API key).
-- View recently played items and playback statistics.
-- Customize themes, accent colours, and queue density.
-- Export and import your library as a JSON backup.
-- Install the app as a standalone PWA.
+---
 
-## Run the app
+## What you can do
 
-Open PowerShell in the project folder, then run:
+### Playlists
+
+- Create as many playlists as you like, with an optional description.
+- Organise them on the dashboard: each playlist is a card showing its cover, video count and total
+  length.
+- **Reorder cards** by dragging the little grip on the cover, or focus it and press <kbd>←</kbd> /
+  <kbd>→</kbd>. The order is remembered.
+- **Pin** a playlist, **rename** it, **delete** it, or give it a **custom cover** — either a video's
+  thumbnail from inside the playlist, or any image link.
+- **Recently added** and **Favorites** appear at the top of the dashboard as counts you can click into.
+
+### Finding and adding videos
+
+There are four ways to fill a playlist:
+
+1. **Paste YouTube links** — several at once, one per line. Normal links, shortened `youtu.be` links,
+   Shorts, live and embed links all work. Titles and channel names are fetched automatically.
+2. **Paste a whole YouTube playlist link** — it is added as one entry that plays through the entire
+   list in YouTube's own order.
+3. **Paste a direct video-file link** from any website — something ending in `.mp4`, `.webm`, `.mov`,
+   `.ogv` and similar. It streams in the built-in player like a local file.
+4. **Add files from your computer** — pick them, or just drag them onto the playlist.
+
+Duplicates already in the playlist are skipped automatically.
+
+**Search YouTube from inside the app**, if you add a free API key (see below). Results show
+thumbnails and can be ticked to add several at once.
+
+### Watching
+
+- One player for everything, with a custom control bar: play, previous, next, seek, volume, speed,
+  fullscreen.
+- **Repeat** off / whole playlist / one video. **Shuffle** the order without changing the playlist.
+  **Autoplay next** can be turned off in Settings.
+- **Theater mode** (<kbd>F</kbd>) makes the player fill the width and hides the queue.
+- **Playback speed** from 0.5× to 4×. Local files reach 4×; YouTube videos stop at 2× because YouTube
+  does not allow more inside an embedded player.
+- **Picture-in-Picture** for files from your computer, where the browser supports it.
+- Your place is remembered: reopen a playlist and it resumes the video and position you left.
+- Leaving the playlist does not stop playback — the player carries on in a small floating player. On
+  a phone it docks neatly to the bottom of the screen.
+
+### The playlist queue
+
+- Videos are listed on the left with a thumbnail, length and a progress bar.
+- **Hide the queue** with the chevron in its header; it shrinks to a slim drawer and expands again
+  from there.
+- The **filter box** appears once a playlist has more than three videos.
+- **Reorder** by dragging a row's grip, or focus the grip and use <kbd>↑</kbd> / <kbd>↓</kbd>.
+- **Up next**: queue videos to play before the rest of the playlist. The queue is temporary and never
+  changes the playlist itself.
+- Star videos as **favorites**, remove videos, and add more with the **+ Add videos** row at the end
+  of the list or the `⋯` menu.
+
+### Search and commands
+
+Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> anywhere to search playlist names, descriptions,
+video titles and channel names — or to jump to commands like *Create a playlist* and *Open Settings*.
+
+### Look and feel
+
+- **Five themes:** Dark, AMOLED (true black), Midnight, Slate, and Light.
+- **Accent colours:** purple, blue, green, amber — or pick **any colour** yourself.
+- **Custom theme:** choose your own accent *and* background colour; the whole app follows, player
+  included. Light backgrounds automatically get dark text so nothing becomes unreadable.
+- **Queue density:** comfortable or compact.
+
+### History and statistics
+
+VibePlay records what it actually plays, so you can see videos played, time recorded, recently played
+and most played. That number is **"time recorded by VibePlay"** — time this app observed while the
+player was running. It is not YouTube's own watch-time figure.
+
+### Backups
+
+**Settings → Data** can export everything — playlists, settings and watch history — to a
+single JSON file, and import it back. Importing can **merge** (add what is missing) or **replace**
+(take the file completely).
+
+---
+
+## Using it
+
+### Open the hosted version
+
+```
+https://nijam26.github.io/VibePlay/
+```
+
+Nothing to install. Bookmark it and you are done.
+
+It also has a web-app manifest, so your browser's **Create shortcut** option can open it in its own
+window. A full "Install app" prompt needs a service worker, which this project deliberately does not
+include — that is also why there is no offline mode.
+
+### Or run it on your own computer
+
+Open PowerShell in the project folder:
 
 ```powershell
 npm install
 npm run dev
 ```
 
-Open the local URL shown in the terminal (usually `http://127.0.0.1:5173`).
+Then open the address printed in the terminal — usually <http://127.0.0.1:5173>.
 
-For a production preview:
+To run the finished build instead:
 
 ```powershell
 npm run build
 npm run preview
 ```
 
-Open the preview URL shown in the terminal (usually `http://127.0.0.1:4173`). Keep the terminal open while using the app.
+Open <http://127.0.0.1:4173> and keep that terminal open while you use the app.
 
-### Available commands
-
-| Command | Purpose |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Start development server with hot reload |
-| `npm run typecheck` | Check TypeScript |
-| `npm run build` | Typecheck and create the production build |
-| `npm run preview` | Preview the production build |
+| `npm run dev` | Start the development server with live reload |
+| `npm run build` | Check the code and build the final version into `dist/` |
+| `npm run preview` | Serve the built version |
+| `npm run typecheck` | Check the code without building |
 
-## Use from another device on your network
-
-Run:
+### Use it from your phone or another computer at home
 
 ```powershell
 npm run dev -- --host
 ```
 
-or build and run the preview:
+Open the **Network** address that Vite prints on the other device. If Windows asks about the firewall,
+allow Node. The other device starts with an empty library — use **Export** and **Import** to move your
+playlists across.
 
-```powershell
-npm run build
-npm run preview
-```
+---
 
-Open the **Network** address printed by Vite on the other device. Allow Node through Windows Firewall if prompted.
+## In-app YouTube search (optional)
 
-The other device starts with an empty library because browser data is stored separately on each device. Use **Export** on one device and **Import** on the other to transfer playlists.
+The **Search YouTube** box in the Add videos dialog needs a free **YouTube Data API v3** key. This is
+because a browser is not allowed to read YouTube's own search results; the API is the supported way.
 
-## Publish with GitHub Pages
+**Getting a key** takes about three minutes and needs no payment:
 
-The project includes a GitHub Actions workflow that builds and publishes the app when you push to `main`.
+1. Open <https://console.cloud.google.com/apis/library/youtube.googleapis.com> while signed in with any
+   Google account, and press **Enable**.
+2. Open <https://console.cloud.google.com/apis/credentials> → **Create credentials** → **API key**.
+3. Copy the key (it starts `AIza…`).
+4. In VibePlay open **Settings → YouTube search**, paste it, and press **Save**.
 
-1. Create an empty GitHub repository.
-2. In PowerShell, open the project folder and run:
+A few things to know:
 
-   ```powershell
-   git init
-   git add .
-   git commit -m "VibePlay"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
-   git push -u origin main
-   ```
+- Each search costs 100 of a free daily allowance of 10,000, so about **100 searches a day**.
+- The key is stored **only in your browser**, never in the app's code. That also means **each person
+  needs their own key** — one cannot be shared safely.
+- Optional hardening: in Google Cloud, restrict the key to **YouTube Data API v3** and to your site
+  address. Then a leaked key cannot be used elsewhere.
+- Without a key the box still appears and offers a link to YouTube search instead.
 
-3. On GitHub, open **Settings → Pages**.
-4. Set the source to **GitHub Actions**.
-5. Check the **Actions** tab. When deployment succeeds, the site will be available at:
+---
 
-   `https://YOUR-USERNAME.github.io/YOUR-REPO/`
+## Video files from your computer
 
-Replace the placeholders with your own GitHub username and repository name. Do not add angle brackets.
+- Files are **not copied** into the browser — the app only remembers where they are.
+- In Chrome and Edge, VibePlay can remember a file and reopen it on a later visit. After a refresh you
+  may need to press **Reconnect the file** once and allow access.
+- Files added by dragging, or in browsers without that feature (Firefox, Safari), need to be picked
+  again after a reload.
+- Matching uses file name and size, so a renamed or re-encoded file is treated as a new one.
 
-To correct the repository URL later:
-
-```powershell
-git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
-git push -u origin main
-```
-
-## Local video files
-
-- In Chrome, Edge, and other Chromium browsers, the app can save file handles in IndexedDB and try to reopen files on a later visit.
-- If permission is needed, select **Reconnect the file** and approve access.
-- Files added by drag-and-drop, or used in browsers without the File System Access API, may need to be selected again after a reload.
-- The app stores references to local files; it does **not** copy the video files into browser storage.
-
-## Searching YouTube inside the app
-
-The add-videos dialog has a **Search YouTube** field. It uses the official **YouTube Data API v3**,
-because a browser cannot read YouTube's own search results page.
-
-To enable it:
-
-1. Open <https://console.cloud.google.com/> and create or select a project.
-2. Enable **YouTube Data API v3** under **APIs & Services → Library**.
-3. Under **APIs & Services → Credentials**, create an **API key**.
-4. Open **Settings → YouTube search** in the app, paste the key, and press **Save**.
-
-The key is stored only in this browser's `localStorage`; it is not part of the app's code.
-
-Limits: each search costs 100 quota units of the default 10,000 per day (about 100 searches). Results
-already in the playlist are disabled, and several results can be selected and added at once. Without
-a key the field still appears and links out to YouTube search instead.
-
-## Data and backups
-
-All app data is stored locally in the browser:
-
-- Playlists and video details
-- Playback progress
-- Settings and appearance preferences
-- Watch history and statistics
-- Notes and timestamp bookmarks
-
-Use **Export playlists…** to save a JSON backup. Use **Import playlists…** to restore it:
-
-- **Merge:** adds playlists that are not already present; existing settings stay unchanged.
-- **Replace:** replaces the library and applies the imported settings.
-
-Clearing browser site data can delete your library, so keep a backup.
+---
 
 ## Keyboard shortcuts
 
 | Key | Action |
 |---|---|
-| `Space` or `K` | Play / pause |
-| `↑` / `↓` or `P` / `N` | Previous / next video |
-| `←` / `→` | Seek 5 seconds |
-| `M` | Mute / unmute |
-| `R` | Change repeat mode |
-| `S` | Toggle shuffle |
-| `B` | Add timestamp bookmark |
-| `F` | Toggle theater mode |
-| `?` | Show shortcuts |
-| `Ctrl` / `Cmd` + `K` | Open search and commands |
-| `Esc` | Close dialog |
+| <kbd>Space</kbd> or <kbd>K</kbd> | Play / pause |
+| <kbd>↑</kbd> / <kbd>↓</kbd> or <kbd>P</kbd> / <kbd>N</kbd> | Previous / next video |
+| <kbd>←</kbd> / <kbd>→</kbd> | Seek 5 seconds |
+| <kbd>M</kbd> | Mute / unmute |
+| <kbd>R</kbd> | Change repeat mode |
+| <kbd>S</kbd> | Toggle shuffle |
+| <kbd>F</kbd> | Theater mode |
+| <kbd>?</kbd> | Show the shortcut list |
+| <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> | Search and commands |
+| <kbd>Esc</kbd> | Close a dialog |
 
-Shortcuts are paused while typing in an input field.
+Shortcuts pause while you are typing in a text box.
 
-## Important limitations
+---
 
-- YouTube playlists play inside the YouTube embed. Their individual videos are not expanded into separate playlist rows.
-- Facebook, Instagram, and TikTok page links are not supported. Only YouTube links and direct video-file URLs from other hosts can play.
-- YouTube videos cannot be downloaded by this app.
-- Picture-in-Picture is available for local videos, not YouTube embeds.
-- YouTube playback speed is limited to 2×; local files can support up to 4×.
-- Local files may need reconnecting if browser permission is removed, the file is moved, or its name/size changes.
-- Offline use is not supported because the project does not include a service worker.
-- In-app YouTube search needs a Data API key and works within a daily quota; the key is only as private as the browser profile that stores it.
+## Good to know
 
-## Project structure
+- **Facebook, Instagram and TikTok page links cannot play.** Those pages wrap a player rather than
+  serving a video file. Only YouTube links and direct video-file links work.
+- **YouTube playlists play as one entry** inside YouTube's player, in YouTube's order. Their videos
+  are not split into separate rows.
+- **Videos cannot be downloaded** by this app.
+- **Picture-in-Picture** works for local files, not YouTube embeds.
+- **Speed above 2×** is not possible on YouTube — that limit belongs to YouTube, not to VibePlay.
+- **No offline mode.** The app is not installed with an offline cache, so it needs the internet.
+- **Clearing your browser's site data deletes your library.** Keep an occasional export.
+- **Each browser and each web address keeps its own library.** Your local copy and the hosted site are
+  separate; use Export/Import to move between them.
+
+---
+
+## Publishing your own copy
+
+The project is ready to publish with GitHub Pages: a workflow builds and deploys it on every push to
+`main`.
+
+```powershell
+git init
+git add .
+git commit -m "VibePlay"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git push -u origin main
+```
+
+Replace `YOUR-USERNAME` and `YOUR-REPO` with your own — **do not add angle brackets**, or GitHub
+rejects the address with error 400.
+
+Then on GitHub open **Settings → Pages** and set the source to **GitHub Actions**. The **Actions** tab
+shows the deployment; when it finishes the site is at
+`https://YOUR-USERNAME.github.io/YOUR-REPO/`.
+
+If the address is wrong later:
+
+```powershell
+git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+```
+
+---
+
+## How it is built
+
+VibePlay is a React + TypeScript app built with Vite. There is no backend and no database.
 
 ```text
 public/       PWA manifest and app icon
 src/
-  components/ UI components and pages
-  hooks/      Player, file, drag-and-drop, and routing hooks
-  lib/        YouTube, storage, backup, media, and utility functions
-  state/      Library, playback, settings, toast, and dialog state
-  styles/     Design tokens and application styles
+  components/ screens and UI pieces
+  hooks/      player, drag-and-drop, file and routing hooks
+  lib/        YouTube, storage, backups, media and helpers
+  state/      playlists, playback, settings, toasts and dialogs
+  styles/     design tokens and stylesheets
 ```
 
-## Notes
-
-- The app is client-side; it does not require a database or user account.
-- Browser storage is tied to the site address and browser profile. A deployed site and a local development site have separate libraries.
-- The app's watch statistics reflect playback observed by VibePlay, not YouTube's official watch-time data.
+All data lives in the browser's `localStorage`, so nothing is uploaded anywhere.

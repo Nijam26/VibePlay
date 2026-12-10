@@ -269,10 +269,19 @@ export function SettingsPage({ onBack, onExport, onImport }: SettingsPageProps) 
           <span className="settings__row-text">
             <span className="settings__row-label">Data API key</span>
             <span className="settings__row-hint">
-              Lets you search YouTube from inside the add-videos dialog. Create a key in Google Cloud
-              with <strong>YouTube Data API v3</strong> enabled, then paste it here. It is stored only
-              in this browser — never in the app's code. Each search costs 100 of the default 10,000
-              daily quota units, so roughly 100 searches a day.
+              Lets you search YouTube from inside the add-videos dialog. It is stored only in this
+              browser — never in the app's code. Each search costs 100 of the default 10,000 daily
+              quota units, so roughly 100 searches a day.{' '}
+              <a
+                className="player__link"
+                href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Get a key
+              </a>{' '}
+              — enable <strong>YouTube Data API v3</strong>, then create an API key under
+              Credentials.
             </span>
           </span>
           <div className="settings__key">

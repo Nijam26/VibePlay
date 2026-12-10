@@ -4,9 +4,7 @@ import { formatTime } from '../lib/format'
 import { REPEAT_LABELS, formatBytes, hostOf } from '../lib/video'
 import { playlistUrl, watchUrl } from '../lib/youtube'
 import { usePlayback } from '../state/PlaybackProvider'
-import { useLibrary } from '../state/LibraryProvider'
 import { useToast } from '../state/ToastProvider'
-import { progressKey } from '../lib/video'
 import {
   handleKey,
   saveFileHandle,
@@ -17,8 +15,6 @@ import { ShortcutsDialog } from './ShortcutsDialog'
 import { DropdownMenu } from './DropdownMenu'
 import {
   IconAlert,
-  IconClose,
-  IconBookmark,
   IconCheck,
   IconCollapse,
   IconExpand,
@@ -26,7 +22,6 @@ import {
   IconFilm,
   IconNext,
   IconPause,
-  IconPencil,
   IconPlay,
   IconPlus,
   IconPrevious,
@@ -81,8 +76,6 @@ export function PlayerPane({
   onToggleTheater,
 }: PlayerPaneProps) {
   const [helpOpen, setHelpOpen] = useState(false)
-  const [notesOpen, setNotesOpen] = useState(false)
-  const { notes, setNote, addBookmark, removeBookmark } = useLibrary()
   const {
     player,
     video,
@@ -202,12 +195,10 @@ export function PlayerPane({
   }, [seekTo])
 
   // Keyboard shortcuts, ignored while typing or when a modifier is held.
-  // `videoKey` is defined here because the 'b' shortcut needs it.
-  const videoKey = video ? progressKey(video) : null
-  const stateRef = useRef({ currentTime, duration, videoKey })
+  const stateRef = useRef({ currentTime, duration })
   useEffect(() => {
-    stateRef.current = { currentTime, duration, videoKey }
-  }, [currentTime, duration, videoKey])
+    stateRef.current = { currentTime, duration }
+  }, [currentTime, duration])
 
   useEffect(() => {
     if (collapsed) return
@@ -274,16 +265,6 @@ export function PlayerPane({
           event.preventDefault()
           onToggleTheater()
           break
-        case 'b': {
-          event.preventDefault()
-          const key = stateRef.current.videoKey
-          if (key) {
-            const at = formatTime(stateRef.current.currentTime)
-            addBookmark(key, stateRef.current.currentTime, `At ${at}`)
-            toast.success(`Bookmarked at ${at}.`)
-          }
-          break
-        }
         case '?':
           event.preventDefault()
           setHelpOpen(true)
@@ -296,7 +277,6 @@ export function PlayerPane({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [
-    addBookmark,
     collapsed,
     cycleRepeat,
     hasNext,
@@ -313,9 +293,6 @@ export function PlayerPane({
 
   const displayTime = scrub ?? currentTime
   const seekPercent = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0
-
-  const videoNotes = videoKey ? notes[videoKey] : undefined
-  const bookmarkCount = videoNotes?.bookmarks.length ?? 0
 
   /** Everything selectable: the player's own rates plus 3× and 4×. */
   const rateOptions = useMemo(
@@ -523,86 +500,7 @@ export function PlayerPane({
               )}
             </div>
           </div>
-
-          <div className="player__actions">
-            <button
-              type="button"
-              className="btn btn--outline btn--sm"
-              onClick={() => setNotesOpen((open) => !open)}
-              disabled={!video}
-              aria-expanded={notesOpen}
-              aria-controls="notes-panel"
-            >
-              <IconPencil size={15} />
-              Notes
-              {bookmarkCount > 0 ? ` · ${bookmarkCount}` : ''}
-            </button>
-          </div>
         </div>
-
-        {notesOpen && videoKey ? (
-          <div className="notes-panel" id="notes-panel">
-            <div className="notes-panel__row">
-              <span className="settings__heading">Bookmarks</span>
-              <button
-                type="button"
-                className="btn btn--outline btn--sm"
-                onClick={() =>
-                  addBookmark(videoKey, currentTime, `At ${formatTime(currentTime)}`)
-                }
-                disabled={controlsDisabled}
-              >
-                <IconPlus size={14} />
-                Add at {formatTime(currentTime)}
-              </button>
-            </div>
-
-            {bookmarkCount > 0 ? (
-              <ul className="bookmark-list">
-                {videoNotes?.bookmarks.map((bookmark) => (
-                  <li className="bookmark" key={bookmark.id}>
-                    <button
-                      type="button"
-                      className="bookmark__seek"
-                      onClick={() => seekTo(bookmark.seconds)}
-                      title={`Jump to ${formatTime(bookmark.seconds)}`}
-                    >
-                      <IconPlay size={11} />
-                      {formatTime(bookmark.seconds)}
-                    </button>
-                    <span className="bookmark__label truncate">
-                      {bookmark.label || 'Bookmark'}
-                    </span>
-                    <button
-                      type="button"
-                      className="up-next__remove"
-                      onClick={() => removeBookmark(videoKey, bookmark.id)}
-                      aria-label={`Remove bookmark at ${formatTime(bookmark.seconds)}`}
-                      title="Remove bookmark"
-                    >
-                      <IconClose size={12} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="field__hint">
-                No bookmarks yet. Add one at the current timestamp while watching.
-              </p>
-            )}
-
-            <label className="field">
-              <span className="field__label">Notes</span>
-              <textarea
-                className="textarea"
-                rows={3}
-                value={videoNotes?.note ?? ''}
-                placeholder="Anything worth remembering about this video."
-                onChange={(event) => setNote(videoKey, event.target.value)}
-              />
-            </label>
-          </div>
-        ) : null}
 
         <div className="transport">
           <div className="transport__controls">
@@ -687,22 +585,6 @@ export function PlayerPane({
           </div>
 
           <div className="transport__right">
-            <button
-              type="button"
-              className="btn btn--icon"
-              onClick={() => {
-                if (!videoKey) return
-                const at = formatTime(currentTime)
-                addBookmark(videoKey, currentTime, `At ${at}`)
-                toast.success(`Bookmarked at ${at}.`)
-              }}
-              disabled={controlsDisabled}
-              aria-label="Bookmark the current timestamp"
-              title="Bookmark this timestamp"
-            >
-              <IconBookmark size={17} />
-            </button>
-
             <button
               type="button"
               className="btn btn--icon"
