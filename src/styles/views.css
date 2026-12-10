@@ -2080,6 +2080,44 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--accent-tint-strong);
 }
 
+/* -------------------- Add-a-video row (end of the queue) -------------------- */
+.v-item--add {
+  margin-top: 6px;
+  border: 1px dashed var(--border);
+  background: transparent;
+}
+
+.v-item--add:hover {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+/* No grip on this row, so line it up with the thumbnails above it. */
+.v-item--add .v-item__select {
+  padding-left: 28px;
+}
+
+.v-item--add .v-item__title {
+  color: var(--text-secondary);
+}
+
+.v-item--add .v-item__sub {
+  color: var(--text-disabled);
+}
+
+.v-item__thumb-add {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--accent-hover);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.v-item--add:hover .v-item__thumb-add {
+  background: var(--accent-tint-strong);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 /* -------------------- YouTube playlist entries (in order) -------------------- */
 .pl-items {
   display: flex;

@@ -456,6 +456,29 @@ export function PlaylistSidebar({
             })}
           </ol>
         )}
+
+        {/* Row-sized add control, so adding a video is where the videos are. */}
+        <div className="v-item v-item--add">
+          <button
+            type="button"
+            className="v-item__select"
+            onClick={onAddVideos}
+            aria-label="Add videos to this playlist"
+          >
+            <span className="v-item__index" aria-hidden="true">
+              <IconPlus size={14} />
+            </span>
+            <span className="v-item__thumb v-item__thumb-add" aria-hidden="true">
+              <IconPlus size={20} />
+            </span>
+            <span className="v-item__body">
+              <span className="v-item__title">Add videos</span>
+              <span className="v-item__sub truncate">
+                YouTube link, video file link, or files from this computer
+              </span>
+            </span>
+          </button>
+        </div>
       </div>
     </aside>
   )

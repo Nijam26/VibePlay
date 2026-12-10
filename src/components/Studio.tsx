@@ -345,8 +345,6 @@ export function Studio({
         <PlayerPane
           collapsed={collapsed}
           onRequestAddVideos={() => setAddOpen(true)}
-          sidebarCollapsed={sidebarCollapsed}
-          onToggleSidebar={() => setSidebarCollapsed((value) => !value)}
           theater={theater}
           onToggleTheater={() => setTheater((value) => !value)}
         />
