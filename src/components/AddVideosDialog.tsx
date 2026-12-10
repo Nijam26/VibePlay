@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type {
   ResolveStatus,
@@ -26,8 +26,11 @@ import {
 } from '../lib/fileHandles'
 import { fetchOEmbed, parsePlaylistId, parseVideoId } from '../lib/youtube'
 import { parseMediaUrl, titleFromMediaUrl } from '../lib/mediaUrl'
+import { searchYouTube } from '../lib/youtubeSearch'
+import type { SearchResult } from '../lib/youtubeSearch'
 import { useFileDrop } from '../hooks/useFileDrop'
 import { useLibrary } from '../state/LibraryProvider'
+import { useSettings } from '../state/SettingsProvider'
 import { useToast } from '../state/ToastProvider'
 import {
   IconAlert,
@@ -38,6 +41,7 @@ import {
   IconLink,
   IconList,
   IconPlus,
+  IconSearch,
 } from './Icons'
 
 interface AddVideosDialogProps {
@@ -102,17 +106,55 @@ function AddVideosDialogInner({
   onClose,
 }: AddVideosDialogProps) {
   const { addVideos } = useLibrary()
+  const { settings } = useSettings()
   const toast = useToast()
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   // Unique per instance: the submit button reaches its form by id.
   const formId = useId()
   const linksId = useId()
+  const searchId = useId()
   const [input, setInput] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [fetchTitles, setFetchTitles] = useState(true)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState({ done: 0, total: 0 })
+
+  /* ------------------------------ YouTube search ----------------------------- */
+
+  const searchKey = settings.youtubeApiKey
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searching, setSearching] = useState(false)
+  const [searchError, setSearchError] = useState<string | null>(null)
+  const [results, setResults] = useState<SearchResult[]>([])
+  const [picked, setPicked] = useState<SearchResult[]>([])
+
+  const togglePicked = useCallback((result: SearchResult) => {
+    setPicked((current) =>
+      current.some((item) => item.videoId === result.videoId)
+        ? current.filter((item) => item.videoId !== result.videoId)
+        : [...current, result],
+    )
+  }, [])
+
+  const handleSearch = useCallback(async () => {
+    if (!searchKey) {
+      setSearchError('Add a YouTube Data API key in Settings to search from here.')
+      return
+    }
+    const query = searchQuery.trim()
+    if (!query) return
+    setSearching(true)
+    setSearchError(null)
+    const outcome = await searchYouTube(query, searchKey)
+    setSearching(false)
+    if (outcome.ok) {
+      setResults(outcome.results)
+    } else {
+      setResults([])
+      setSearchError(outcome.error)
+    }
+  }, [searchKey, searchQuery])
 
   const rows = useMemo<ParsedRow[]>(() => {
     const seenVideos = new Set<string>()
@@ -226,7 +268,12 @@ function AddVideosDialogInner({
   const addable = useMemo(() => rows.filter((row) => row.status === 'ok'), [rows])
   const invalid = rows.filter((row) => row.status === 'invalid').length
   const duplicates = rows.length - addable.length - invalid
-  const totalToAdd = addable.length + files.length
+  /** Search results the user ticked, minus any already in this playlist. */
+  const pickable = useMemo(
+    () => picked.filter((result) => !existingYoutubeIds.has(result.videoId)),
+    [existingYoutubeIds, picked],
+  )
+  const totalToAdd = addable.length + files.length + pickable.length
 
   const addFiles = (picked: File[]) => {
     if (picked.length === 0) return
@@ -400,9 +447,25 @@ function AddVideosDialogInner({
       }
     }
 
+    /* ------------------------- Picked search results ------------------------- */
+
+    pickable.forEach((result, index) => {
+      videos.push({
+        id: createId('vid'),
+        kind: 'youtube',
+        youtubeId: result.videoId,
+        title: clampTitle(result.title, 200),
+        channelTitle: result.channelTitle,
+        durationSeconds: null,
+        // Offset past everything already added in this batch.
+        addedAt: addedAt + addable.length + index,
+        isFavorite: false,
+      })
+    })
+
     /* --------------------------------- Files --------------------------------- */
 
-    const localEntries = buildLocalVideos(files, addedAt + addable.length)
+    const localEntries = buildLocalVideos(files, addedAt + addable.length + pickable.length)
 
     for (const entry of localEntries) videos.push(entry.video)
 
@@ -478,6 +541,114 @@ function AddVideosDialogInner({
         noValidate
         {...dropHandlers}
       >
+        {/* Search YouTube, which needs a Data API key supplied in Settings. */}
+        <div className="field">
+          <label className="field__label" htmlFor={searchId}>
+            Search YouTube
+          </label>
+          <div className="search-row">
+            <input
+              id={searchId}
+              className="input"
+              type="search"
+              value={searchQuery}
+              spellCheck={false}
+              disabled={busy || searching}
+              placeholder="Search for a video or channel…"
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                // Enter searches; it must not submit the dialog.
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                void handleSearch()
+              }}
+            />
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => void handleSearch()}
+              disabled={busy || searching || searchQuery.trim().length === 0}
+            >
+              {searching ? (
+                <>
+                  <span className="spinner" />
+                  Searching
+                </>
+              ) : (
+                <>
+                  <IconSearch size={14} />
+                  Search
+                </>
+              )}
+            </button>
+          </div>
+
+          {!searchKey ? (
+            <p className="field__hint">
+              Searching from here needs a YouTube Data API key, which you paste once in
+              <strong> Settings → YouTube search</strong>. Without it, paste links below — or{' '}
+              <a
+                className="player__link"
+                href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                  searchQuery.trim() || 'lofi',
+                )}`}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                search on YouTube
+              </a>{' '}
+              and copy the link.
+            </p>
+          ) : null}
+
+          {searchError ? <p className="field__error">{searchError}</p> : null}
+
+          {results.length > 0 ? (
+            <ul className="search-results">
+              {results.map((result) => {
+                const chosen = picked.some((item) => item.videoId === result.videoId)
+                const already = existingYoutubeIds.has(result.videoId)
+                return (
+                  <li key={result.videoId}>
+                    <button
+                      type="button"
+                      className={`search-result${chosen ? ' is-chosen' : ''}`}
+                      onClick={() => togglePicked(result)}
+                      disabled={already}
+                      aria-pressed={chosen}
+                      title={already ? 'Already in this playlist' : result.title}
+                    >
+                      <span className="search-result__thumb">
+                        {result.thumbnailUrl ? (
+                          <img
+                            src={result.thumbnailUrl}
+                            alt=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <span className="search-result__fallback">
+                            <IconFilm size={16} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="search-result__body">
+                        <span className="search-result__title clamp-2">{result.title}</span>
+                        <span className="search-result__sub truncate">
+                          {already ? 'Already in this playlist' : (result.channelTitle ?? 'YouTube')}
+                        </span>
+                      </span>
+                      <span className="search-result__mark" aria-hidden="true">
+                        {chosen ? <IconCheck size={15} /> : <IconPlus size={15} />}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
+        </div>
+
         <div className="field">
           <label className="field__label" htmlFor={linksId}>
             YouTube links

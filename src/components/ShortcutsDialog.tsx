@@ -36,7 +36,6 @@ const GROUPS: ShortcutGroup[] = [
     items: [
       { keys: 'R', action: 'Cycle repeat: off, all, one' },
       { keys: 'S', action: 'Toggle shuffle' },
-      { keys: 'B', action: 'Bookmark the current timestamp' },
     ],
   },
   {

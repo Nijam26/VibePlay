@@ -51,6 +51,8 @@ export function SettingsPage({ onBack, onExport, onImport }: SettingsPageProps) 
   const confirm = useConfirm()
   const toast = useToast()
   const [helpOpen, setHelpOpen] = useState(false)
+  // Draft so the key is only written on Save, not on every keystroke.
+  const [apiKeyDraft, setApiKeyDraft] = useState(settings.youtubeApiKey ?? '')
 
   const handleClearHistory = async () => {
     const confirmed = await confirm({
@@ -254,6 +256,66 @@ export function SettingsPage({ onBack, onExport, onImport }: SettingsPageProps) 
                 onClick={() => update({ customAccent: null, customBase: null })}
               >
                 Reset
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="settings__section">
+        <h2 className="settings__heading">YouTube search</h2>
+
+        <div className="settings__row">
+          <span className="settings__row-text">
+            <span className="settings__row-label">Data API key</span>
+            <span className="settings__row-hint">
+              Lets you search YouTube from inside the add-videos dialog. It is stored only in this
+              browser — never in the app's code. Each search costs 100 of the default 10,000 daily
+              quota units, so roughly 100 searches a day.{' '}
+              <a
+                className="player__link"
+                href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Get a key
+              </a>{' '}
+              — enable <strong>YouTube Data API v3</strong>, then create an API key under
+              Credentials.
+            </span>
+          </span>
+          <div className="settings__key">
+            <input
+              type="password"
+              className="input settings__key-input"
+              value={apiKeyDraft}
+              placeholder="AIza…"
+              spellCheck={false}
+              autoComplete="off"
+              aria-label="YouTube Data API key"
+              onChange={(event) => setApiKeyDraft(event.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => {
+                update({ youtubeApiKey: apiKeyDraft.trim() || null })
+                toast.success(apiKeyDraft.trim() ? 'Search key saved.' : 'Search key removed.')
+              }}
+            >
+              Save
+            </button>
+            {settings.youtubeApiKey ? (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => {
+                  setApiKeyDraft('')
+                  update({ youtubeApiKey: null })
+                  toast.notify('Search key removed.', 'info')
+                }}
+              >
+                Clear
               </button>
             ) : null}
           </div>
